@@ -1,0 +1,63 @@
+// =============================================================
+// SmartWard – Prisma Schema (MySQL)
+// =============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// =============================================================
+// Enums
+// =============================================================
+
+enum Role {
+  CITIZEN
+  COLLECTOR
+  WARD_MEMBER
+  ADMIN
+}
+
+// =============================================================
+// Ward Model
+// =============================================================
+
+model Ward {
+  id          String   @id @default(cuid())
+  wardNumber  Int      @unique
+  name        String
+  description String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relationships
+  users       User[]
+
+  @@map("wards")
+}
+
+// =============================================================
+// User Model
+// =============================================================
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  phone     String?
+  role      Role     @default(CITIZEN)
+  wardId    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  ward      Ward?    @relation(fields: [wardId], references: [id], onDelete: SetNull)
+
+  @@index([wardId])
+  @@map("users")
+}
